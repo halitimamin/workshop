@@ -5,13 +5,11 @@ import { SupervisorSection } from './components/sections/SupervisorSection';
 import { ProgramSection } from './components/sections/ProgramSection';
 import { RequirementsSection } from './components/sections/RequirementsSection';
 import { FooterBackground } from './components/background/FooterBackground';
-import { JoinWorkshopModal } from './components/modals/JoinWorkshopModal';
 import { Terminal, Laptop, Code2, Heart } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [speed, setSpeed] = useState<number>(1);
   const [isAnimated, setIsAnimated] = useState<boolean>(true);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState<boolean>(false);
 
   // Smart CPU preservation: automatically pause animations when the user minimizes or switches tabs
   useEffect(() => {
@@ -35,7 +33,10 @@ export const App: React.FC = () => {
   // Keyboard shortcuts: Space toggles motion, 1-4 adjusts speed
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+      if (
+        ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName) ||
+        document.querySelector('[role="dialog"]')
+      ) {
         return;
       }
 
@@ -59,9 +60,9 @@ export const App: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-white text-forest-darkest flex flex-col justify-between overflow-x-hidden selection:bg-neon selection:text-forest-darkest">
-      
+
       {/* 1. TOP BAR with Workshop Header & LiquidNavbar */}
-      <Navbar onJoinClick={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
       {/* 2. MAIN WORKSHOP SECTIONS (with top padding for 60-64px fixed navbar) */}
       <main className="flex-1 flex flex-col items-center pt-16 lg:pt-20">
@@ -69,16 +70,15 @@ export const App: React.FC = () => {
         <HeroSection
           speed={speed}
           isAnimated={isAnimated}
-          onJoinClick={() => setIsJoinModalOpen(true)}
         />
 
         {/* Section 2: Supervisor (HALITIM AMIN AI ENGINEER) */}
         <SupervisorSection />
 
-        {/* Section 3: Program (IS COMING SOON) */}
-        <ProgramSection onNotifyClick={() => setIsJoinModalOpen(true)} />
+        {/* Section 3: Program (7-Phase Interactive Syllabus) */}
+        <ProgramSection />
 
-        {/* Section 4: Requirement to Start (COMING SOON) */}
+        {/* Section 4: Requirement to Start */}
         <RequirementsSection />
       </main>
 
@@ -91,7 +91,7 @@ export const App: React.FC = () => {
         <FooterBackground />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs font-bold text-muted">
-          
+
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-xl bg-white border-2 border-forest p-1 shadow-sm flex items-center justify-center flex-shrink-0">
               <img src="/assets/gdgc-logo.png" alt="GDGC Univ. Batna 2" className="w-full h-full object-contain" />
@@ -119,12 +119,6 @@ export const App: React.FC = () => {
 
         </div>
       </footer>
-
-      {/* 4. MODALS */}
-      <JoinWorkshopModal
-        isOpen={isJoinModalOpen}
-        onClose={() => setIsJoinModalOpen(false)}
-      />
 
     </div>
   );

@@ -4,22 +4,20 @@ import { BackgroundDecorations } from './BackgroundDecorations';
 import { StickerGrid } from './StickerGrid';
 import { DeveloperIllustration } from './DeveloperIllustration';
 import { StickerItem } from '../data/stickersData';
-import { 
-  X, 
-  Terminal, 
-  ShieldCheck, 
-  Cpu, 
-  ArrowRight, 
+import {
+  X,
+  Terminal,
+  ShieldCheck,
+  Cpu,
   CheckCircle2
 } from 'lucide-react';
 
 interface HeroSectionProps {
   speed: number;
   isAnimated: boolean;
-  onJoinClick?: () => void;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJoinClick }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated }) => {
   const [selectedSticker, setSelectedSticker] = useState<StickerItem | null>(null);
 
   // Common checklist content
@@ -41,12 +39,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
           Live starter repos provided
         </span>
       </div>
+      <div className="flex items-center gap-2.5">
+        <span className="w-5 h-5 rounded-full bg-neon text-forest-darkest flex items-center justify-center font-black text-xs flex-shrink-0 border border-forest">
+          ✓
+        </span>
+        <span className="text-[14px] sm:text-[15px] text-[#0b1f0b] font-bold">
+          OpenCode for beginners (or any AI agent you want)
+        </span>
+      </div>
     </>
   );
 
   return (
-    <section 
-      id="home" 
+    <section
+      id="home"
       className="relative w-full flex flex-col items-center justify-center overflow-hidden px-5 sm:px-6 lg:px-10 pt-3 pb-8 sm:pt-6 sm:pb-16 lg:pt-8 lg:pb-20"
     >
       {/* 1. Decorative Background Layer (Clean & minimalist on mobile, full on desktop) */}
@@ -54,11 +60,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
 
       {/* 2. Main Hero Content Container (Single clean column on mobile <= 768px, 2-column grid on desktop > 768px) */}
       <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col md:grid md:grid-cols-12 gap-6 lg:gap-10 items-center">
-        
+
         {/* ============================================================= */}
         {/* LEFT COLUMN: TITLE, SUBTITLE, BUTTONS & DESKTOP CHECKLIST     */}
         {/* ============================================================= */}
-        <motion.div 
+        <motion.div
           className="w-full md:col-span-5 flex flex-col items-start text-left"
           initial="hidden"
           animate="visible"
@@ -73,9 +79,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
             },
           }}
         >
-          
+
           {/* 1. Top Badge: "GDGC Univ. Batna 2 · Spring 2026" */}
-          <motion.div 
+          <motion.div
             variants={{
               hidden: { opacity: 0, y: -12 },
               visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 25 } },
@@ -100,7 +106,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
           </motion.div>
 
           {/* 2. Main Headline: "Beyond the Code" */}
-          <motion.h1 
+          <motion.h1
             variants={{
               hidden: { opacity: 0, y: 16 },
               visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 350, damping: 26 } },
@@ -110,45 +116,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
             Beyond the{' '}
             <span className="relative inline-block text-forest-darkest">
               <span className="relative z-10">Code</span>
-              <motion.span 
+              <motion.span
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 0.6, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute -bottom-1 sm:-bottom-2 left-0 right-0 h-3 sm:h-5 bg-neon -z-0 transform -rotate-1 rounded-sm origin-left" 
+                className="absolute -bottom-1 sm:-bottom-2 left-0 right-0 h-3 sm:h-5 bg-neon -z-0 transform -rotate-1 rounded-sm origin-left"
               />
             </span>
           </motion.h1>
 
           {/* 3. Sub-headline: full text visible, high contrast #0b1f0b, 15-16px, line-height 1.5 */}
-          <motion.p 
+          <motion.p
             variants={{
               hidden: { opacity: 0, y: 14 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
             }}
             className="font-sans font-semibold text-[15px] sm:text-base md:text-lg text-[#0b1f0b] w-full max-w-xl leading-[1.5] mb-5 sm:mb-8 text-left"
           >
-            Turn university programming into working software you can share and deploy. Learn how AI coding agents, cloud databases, and modern frontends fit together.
+            Turn university programming into working software you can share and deploy. Use OpenCode — our beginner-friendly pick — or any AI coding agent you prefer alongside cloud databases and modern frontends.
           </motion.p>
 
-          {/* 4. Action Buttons: Full width & stacked on mobile, min-h 48px, 12-16px gap */}
-          <motion.div 
+          {/* 4. Action Button */}
+          <motion.div
             variants={{
               hidden: { opacity: 0, y: 12 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
             }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 w-full sm:w-auto"
           >
-            <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98, y: 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-              onClick={onJoinClick}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-forest text-white font-black text-sm sm:text-base border-2 border-neon shadow-brutal hover:shadow-brutal-hover hover:bg-forest-mid transition-all cursor-pointer min-h-[48px]"
-            >
-              <span>Join Live Workshop</span>
-              <ArrowRight className="w-4 h-4" />
-            </motion.button>
-
             <motion.a
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98, y: 0 }}
@@ -170,7 +165,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
         {/* ============================================================= */}
         {/* RIGHT COLUMN: STICKERS (3x2) + ILLUSTRATION + MOBILE CHECKLIST */}
         {/* ============================================================= */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
@@ -207,7 +202,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
       {/* =================================================================== */}
       <AnimatePresence>
         {selectedSticker && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -215,7 +210,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ speed, isAnimated, onJ
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest-darkest/70 backdrop-blur-md"
             onClick={() => setSelectedSticker(null)}
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.92, y: 20, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.94, y: 12, opacity: 0 }}

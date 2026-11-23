@@ -129,8 +129,8 @@ export const RequirementsSection: React.FC = () => {
           </h2>
 
           <p className="text-muted text-sm sm:text-base md:text-lg max-w-2xl font-semibold leading-relaxed px-2">
-            Follow each requirement <strong className="text-forest-darkest">1 by 1</strong> to download,
-            install, and verify every tool before the session — especially installing{' '}
+            Follow each requirement <strong className="text-forest-darkest">1 by 1</strong> to prepare your laptop before the session. You can use{' '}
+            <strong className="text-forest-darkest">OpenCode or any AI coding agent you want</strong> — for new beginners, we walk through installing{' '}
             <strong className="text-forest-darkest">OpenCode</strong> and connecting it with{' '}
             <code className="px-1.5 py-0.5 rounded bg-forest text-neon font-mono text-xs">/connect</code>.
           </p>

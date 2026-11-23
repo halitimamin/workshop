@@ -83,7 +83,7 @@ export const AgendaSection: React.FC<AgendaSectionProps> = ({ onOpenQuiz }) => {
             <ul className="space-y-2 mb-6">
               {[
                 'How AI is transforming software engineering',
-                'AI Chatbots vs AI Coding Agents (OpenCode + Claude)',
+                'AI Chatbots vs AI Coding Agents (OpenCode for beginners, or any agent you want)',
                 'Translating user ideas into structured technical specs',
                 'Prompt engineering for code: Context, syntax & rules',
                 'Why reviewing, testing, and debugging still matter',

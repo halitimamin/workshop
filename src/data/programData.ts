@@ -46,6 +46,7 @@ export interface ProgramStepItem {
     hintText: string;
   };
   tools?: ToolBadgeItem[];
+  agentNote?: string;
   architectureMap?: ArchitectureMappingItem[];
   checkpoint?: SubStepItem;
   subSteps?: SubStepItem[];
@@ -132,14 +133,16 @@ export const PROGRAM_STEPS: ProgramStepItem[] = [
     title: 'Introduction to the Core Tools',
     subtitle: 'Meeting the real-world stack powering our build from editor to production',
     description:
-      'A guided tour of every modern tool we will work with during the workshop—understanding what each one does before combining them into a single workflow.',
+      'A guided tour of every modern tool we will work with during the workshop. You can use OpenCode or any AI coding agent you want — we use OpenCode for new beginners before combining the full stack into a single workflow.',
     badgeColor: 'bg-red-50 text-gdgc-red border-gdgc-red/30',
     accentDotColor: 'bg-gdgc-red',
+    agentNote:
+      'You can use OpenCode or any AI coding agent you prefer (Claude Code, Cursor, Codex, etc.). In this workshop we use OpenCode because it is simple and approachable for new beginners.',
     tools: [
       {
         id: 'opencode',
-        name: 'OpenCode',
-        subtitle: 'AI Coding Agent',
+        name: 'OpenCode (or Any Agent)',
+        subtitle: 'AI Agent · OpenCode for beginners',
         iconPath: '/assets/stickers/opencode.svg',
       },
       {
@@ -188,7 +191,7 @@ export const PROGRAM_STEPS: ProgramStepItem[] = [
     architectureMap: [
       {
         layer: 'Interface & Prompting',
-        tool: 'OpenCode + VS Code Live Server',
+        tool: 'OpenCode (or Any AI Agent) + VS Code Live Server',
         role: 'Build, edit & preview UI immediately in the browser',
       },
       {
@@ -206,7 +209,7 @@ export const PROGRAM_STEPS: ProgramStepItem[] = [
       code: '5.1',
       title: 'Verify Everyone Has the Tools Ready',
       description:
-        'Live setup checkpoint before building: confirm VS Code with Live Server, Git, OpenCode, and free GitHub, Supabase, and Netlify accounts are working on every laptop.',
+        'Live setup checkpoint before building: confirm VS Code with Live Server, Git, OpenCode (or whichever AI coding agent you choose — we walk through OpenCode for beginners), and free GitHub, Supabase, and Netlify accounts are working on every laptop.',
       tag: 'Pre-Build Readiness Check',
     },
   },

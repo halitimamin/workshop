@@ -27,7 +27,7 @@ export const WorkshopObjectivesSection: React.FC = () => {
     {
       num: '05',
       title: 'Harness AI Coding Agents as Pair Programmers',
-      desc: 'Learn how terminal agents like OpenCode read files, execute tasks, refactor components, and speed up building 5x.',
+      desc: 'Learn how coding agents (we use OpenCode for beginners, or any agent you prefer) read files, execute tasks, refactor components, and speed up building 5x.',
     },
     {
       num: '06',

@@ -185,7 +185,7 @@ export const ProgramPopHelpModal: React.FC<ProgramPopHelpModalProps> = ({
                     <ul className="space-y-2.5">
                       {[
                         'Understands UI, APIs, Server & DB system design first',
-                        'Guides AI agents with structured architecture & design prompts',
+                        'Guides AI agents (OpenCode or any agent you choose) with structured prompts',
                         'Reads diffs, tests flows & catches edge cases confidently',
                         'Uses Git, BaaS & CI/CD to ship real market-ready apps',
                       ].map((item, idx) => (

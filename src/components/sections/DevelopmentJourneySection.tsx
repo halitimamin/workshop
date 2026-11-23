@@ -24,9 +24,9 @@ export const DevelopmentJourneySection: React.FC = () => {
       id: 2,
       badge: 'Step 3',
       title: 'AI-Assisted Development',
-      desc: 'Partner with OpenCode & Claude inside VS Code to scaffold code, write functions, and iterate quickly.',
+      desc: 'Partner with OpenCode (our beginner-friendly pick) or any AI coding agent you want inside VS Code to scaffold code, write functions, and iterate quickly.',
       icon: '🤖',
-      tools: ['OpenCode', 'Claude', 'VS Code'],
+      tools: ['OpenCode (or Any Agent)', 'Claude', 'VS Code'],
     },
     {
       id: 3,

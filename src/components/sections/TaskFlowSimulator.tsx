@@ -195,7 +195,7 @@ export const TaskFlowSimulator: React.FC = () => {
                     '5. Setup Supabase database & SQL schema',
                     '6. Connect API keys securely in .env',
                     '7. Code task CRUD logic (Create, Read, Update, Delete)',
-                    '8. Use OpenCode + Claude for code generation',
+                    '8. Use OpenCode (for beginners) or any AI agent for code generation',
                     '9. AI-assisted debugging & local testing',
                     '10. Push to GitHub & deploy live on Netlify',
                   ].map((step, idx) => (

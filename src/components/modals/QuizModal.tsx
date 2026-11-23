@@ -37,7 +37,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose }) => {
       exp: 'Without a database, all user state vanishes on page refresh. A database stores persistent rows, tables, and credentials with row-level security.',
     },
     {
-      q: '3. What distinguishes an AI Coding Agent (e.g. OpenCode) from a standard AI Chatbot?',
+      q: '3. What distinguishes an AI Coding Agent (e.g. OpenCode or any coding agent) from a standard AI Chatbot?',
       opts: [
         'An AI Chatbot can only answer questions in a chat window; an AI Coding Agent has workspace access to read, create, and edit project files directly.',
         'AI Coding Agents do not use LLMs; they only run spellcheck.',

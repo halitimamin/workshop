@@ -20,7 +20,6 @@ export type LiquidNavbarProps = {
   sound?: boolean
   className?: string
   style?: React.CSSProperties
-  onJoinClick?: () => void
 }
 
 const I = (d: React.ReactNode) => (
@@ -149,7 +148,6 @@ export const LiquidNavbar: React.FC<LiquidNavbarProps> = ({
   sound = false,
   className = "",
   style,
-  onJoinClick,
 }) => {
   const [activeIndex, setActiveIndex] = React.useState(defaultActive)
   const currentActive = active !== undefined ? active : activeIndex

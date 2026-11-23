@@ -3,11 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { LiquidNavbar, DEFAULT_WORKSHOP_ITEMS } from './LiquidNavbar';
 
-interface NavbarProps {
-  onJoinClick?: () => void;
-}
-
-export const Navbar: React.FC<NavbarProps> = ({ onJoinClick }) => {
+export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const firstLinkRef = useRef<HTMLAnchorElement | null>(null);
 
@@ -100,9 +96,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onJoinClick }) => {
         </a>
 
         {/* ========================================================= */}
-        {/* CENTER: DESKTOP ONLY LiquidNavbar Tab Bar (> 768px)       */}
+        {/* RIGHT (DESKTOP): LiquidNavbar Tab Bar (> 768px)           */}
         {/* ========================================================= */}
-        <div className="hidden md:flex items-center justify-center flex-1 max-w-md lg:max-w-xl mx-auto">
+        <div className="hidden md:flex items-center justify-end flex-1">
           <LiquidNavbar
             tone="light"
             items={DEFAULT_WORKSHOP_ITEMS}
@@ -110,18 +106,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onJoinClick }) => {
         </div>
 
         {/* ========================================================= */}
-        {/* RIGHT: DESKTOP CTA (> 768px) & MOBILE MENU BUTTON (<= 768px)*/}
+        {/* RIGHT (MOBILE): MOBILE MENU BUTTON (<= 768px)             */}
         {/* ========================================================= */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Desktop 'Join Workshop' Button */}
-          <button
-            type="button"
-            onClick={onJoinClick}
-            className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest text-white font-black text-xs md:text-sm border-2 border-neon shadow-brutal-sm hover:shadow-brutal hover:bg-neon hover:text-forest-darkest hover:border-forest transition-all cursor-pointer whitespace-nowrap min-h-[36px]"
-          >
-            <span>Join Workshop</span>
-          </button>
-
+        <div className="flex md:hidden items-center gap-2 flex-shrink-0">
           {/* MOBILE ONLY (<= 768px): Animated Hamburger / Close Button */}
           <button
             type="button"
@@ -129,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onJoinClick }) => {
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-panel"
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-forest-surface border-2 border-forest text-forest-darkest shadow-brutal-sm hover:bg-neon hover:border-forest active:scale-95 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-neon"
+            className="flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-forest-surface border-2 border-forest text-forest-darkest shadow-brutal-sm hover:bg-neon hover:border-forest active:scale-95 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-neon"
           >
             <motion.div
               initial={false}
@@ -210,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onJoinClick }) => {
               </div>
 
               {/* Navigation Links (Large 48px+ tap targets, brand styled) */}
-              <nav className="flex flex-col gap-2 mb-4" aria-label="Mobile Navigation Links">
+              <nav className="flex flex-col gap-2" aria-label="Mobile Navigation Links">
                 {DEFAULT_WORKSHOP_ITEMS.map((item, idx) => (
                   <a
                     key={item.label}
@@ -227,18 +214,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onJoinClick }) => {
                   </a>
                 ))}
               </nav>
-
-              {/* Join Live Workshop CTA inside Menu */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  onJoinClick?.();
-                }}
-                className="w-full py-3.5 px-4 rounded-2xl bg-forest text-neon font-black text-sm sm:text-base border-2 border-neon shadow-brutal-sm hover:bg-forest-mid active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
-              >
-                <span>Join Live Workshop</span>
-              </button>
             </motion.div>
           </>
         )}

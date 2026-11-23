@@ -1,12 +1,8 @@
 import React from 'react';
-import { CheckCircle2, ArrowRight, Award, Compass, HeartHandshake } from 'lucide-react';
+import { CheckCircle2, Award, Compass, HeartHandshake } from 'lucide-react';
 import { OutcomesBackground } from '../background/OutcomesBackground';
 
-interface OutcomesTakeawaysSectionProps {
-  onJoinClick?: () => void;
-}
-
-export const OutcomesTakeawaysSection: React.FC<OutcomesTakeawaysSectionProps> = ({ onJoinClick }) => {
+export const OutcomesTakeawaysSection: React.FC = () => {
   const takeaways = [
     {
       num: '01',
@@ -42,7 +38,7 @@ export const OutcomesTakeawaysSection: React.FC<OutcomesTakeawaysSectionProps> =
 
   const outcomes = [
     'A complete mental model of modern full-stack web and SaaS architecture.',
-    'Hands-on experience using AI coding agents (OpenCode + Claude in VS Code).',
+    'Hands-on experience using AI coding agents (we use OpenCode for beginners, or any agent you want in VS Code).',
     'A functional full-stack TaskFlow SaaS app connected to Supabase Postgres.',
     'A published GitHub repository with structured Git commit history.',
     'A live public HTTPS deployment running worldwide on Netlify CDN.',
@@ -141,17 +137,9 @@ export const OutcomesTakeawaysSection: React.FC<OutcomesTakeawaysSectionProps> =
             “You start by learning how to write code. Then you discover how software works. Then you learn how to build applications. And eventually, you realize that you can create products that solve real problems. Don't stop at learning how to code. Discover what you can build with it.”
           </blockquote>
 
-          <div className="inline-block py-2 px-6 rounded-2xl bg-forest-dark border-2 border-neon text-neon font-black text-base sm:text-xl tracking-wider uppercase mb-8 shadow-sm">
+          <div className="inline-block py-2 px-6 rounded-2xl bg-forest-dark border-2 border-neon text-neon font-black text-base sm:text-xl tracking-wider uppercase shadow-sm">
             Beyond the Code. Think. Build. Deploy. Create.
           </div>
-
-          <button
-            onClick={onJoinClick}
-            className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-neon text-forest-darkest font-black text-base border-2 border-forest shadow-brutal hover:shadow-brutal-hover hover:bg-neon-light transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-          >
-            <span>Join Free Live Workshop</span>
-            <ArrowRight className="w-5 h-5" />
-          </button>
         </div>
       </div>
       </div>
