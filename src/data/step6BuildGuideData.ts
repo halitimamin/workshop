@@ -60,7 +60,7 @@ export const PROJECT_IDEA_GUIDES: ProjectIdeaGuide[] = [
     userFeatures: [
       'Category tabs (Grills, Traditional, Tacos/Sandwiches, Drinks)',
       'Add-to-order tray with live DZD total',
-      'Order form (Name, 05/06/07 phone, Dine-in / Takeaway / Delivery, Wilaya)',
+      'Order form (Name, 05/06/07 phone, Dine-in Table / Takeaway / Local Batna Delivery)',
       'Instant Order Receipt Ticket with tracking code',
     ],
     adminFeatures: [
@@ -69,7 +69,7 @@ export const PROJECT_IDEA_GUIDES: ProjectIdeaGuide[] = [
       'Today revenue in DA & order count KPIs',
     ],
     tables: ['menu_items', 'orders'],
-    frontendPrompt: `Build a fast, clean, single-folder restaurant menu & quick-order web app for Algeria called "Dar El Djazair Kitchen" (Batna, Algeria).
+    frontendPrompt: `Build a fast, clean, single-folder restaurant menu & quick-order web app for a local Algerian restaurant called "Dar El Djazair Kitchen" (Batna City, Algeria).
 
 STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - Use ONLY 3 clean files: index.html, styles.css, and app.js (plus optional config.js). NO React, NO npm, NO build tools, NO frameworks.
@@ -77,28 +77,32 @@ STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - Anti-AI-slop visual craft: Warm editorial bistro aesthetic — Cream paper background (#FAF7F2), crisp white cards, Deep Espresso ink (#1C1917), Spiced Terracotta primary (#C2410C), Fresh Olive accents (#166534). Use Google Fonts: "Plus Jakarta Sans" (headings) + "Inter" (body) + "JetBrains Mono" (prices & order codes). Sharp 1.5px borders, clean generous spacing, NO generic purple gradients, NO fake testimonials, NO bloated hero fluff.
 - Mobile-first & super fast for an AI agent to generate cleanly in one pass.
 
-ALGERIA LOCALIZATION:
+ALGERIA LOCALIZATION & REAL RESTAURANT LOGIC:
+- This is a SINGLE local restaurant in Batna City — DO NOT include a 58-wilaya dropdown (a local restaurant only serves and delivers inside its own city!).
 - All prices in Algerian Dinars formatted cleanly like "850 DA" or "1,400 DA".
 - Realistic Algerian dishes (Chakhchoukha Batnia, Mechoui Plate, Chicken Shawarma, Tacos Gratiné, Bourek, Mint Tea, Hamoud Boualem).
 - Phone validation for Algerian mobile numbers (starts with 05, 06, or 07 — 10 digits).
-- Order type selector: Dine-in (Table #), Takeaway, or Local Delivery (with Wilaya selector defaulting to "05 - Batna").
+- Smart Order Type selector that shows ONLY the relevant field:
+  * Dine-in → asks for Table Number (e.g., Table 4) — 0 DA delivery fee.
+  * Takeaway (À emporter) → asks for Pickup Preference (ASAP / In 20 min) — 0 DA delivery fee.
+  * Local Delivery (Batna City only) → asks for Neighborhood / Street Address inside Batna (e.g., Kechida, Centre-Ville, Cité 1200 Logements, Bouzourane) and automatically adds a flat +200 DA local delivery fee to the total.
 
 CORE FEATURES TO BUILD NOW:
-1. Compact header with restaurant icon logo, "Open Today · Batna" status pill, subtle "Admin" link (href="./admin.html"), and Order Tray button with item badge count.
-2. Category filter pills (All, Traditional, Grills, Fast Food, Drinks) + live menu card grid (icon badge, dish name, short description, prep time badge, price in DA, and "+ Add" button).
-3. Sticky / slide-over Order Tray showing selected items, +/- quantity controls, total in DA, and quick checkout form (Full Name, Phone, Order Type, Notes).
-4. On submit: generate an Order Code (e.g. "ORD-4821"), save order via the dataService layer, and show a crisp printable/clearable confirmation card.
-5. Quick "Track My Order" lookup bar where a customer can enter their Order Code to see its status (Pending / Preparing / Ready).
+1. Compact header with restaurant icon logo, "Open Today · Batna City" status pill, subtle "Admin" link (href="./admin.html"), and Order Tray button with item badge count.
+2. Category filter pills (All, Traditional, Grills, Fast Food, Drinks) + live menu card grid (icon badge, dish name, short description, prep time badge, price in DA, and "+ Add" button; unavailable dishes disabled).
+3. Sticky / slide-over Order Tray showing selected items, +/- quantity controls, subtotal + delivery fee (if Local Delivery) + total in DA, and checkout form (Full Name, 05/06/07 Phone, Order Type, conditional Table / Pickup / Batna Address, Notes).
+4. On submit: validate non-empty tray + valid phone, generate an Order Code (e.g. "ORD-4821"), save via dataService, clear the tray, and show a crisp Order Ticket confirmation card.
+5. Quick "Track My Order" lookup bar where a customer enters their Order Code to see its live status (Pending / Preparing / Ready / Completed).
 
 SUPABASE-READY ARCHITECTURE (IMPORTANT FOR NEXT STEP):
 - Keep ALL data reading/writing inside one clearly marked async object in app.js: \`const dataService = { async getMenuItems() {...}, async createOrder(order) {...}, async getOrderByCode(code) {...} };\`
 - For now, seed realistic menu items and store orders in localStorage inside dataService, with a clear \`// SUPABASE_CONFIG\` block at the top (SUPABASE_URL, SUPABASE_ANON_KEY placeholders) so we can swap localStorage for Supabase in Step 3 without touching the UI.`,
-    backendAdminPrompt: `You are connected to my Supabase project via Supabase MCP. Let's turn "Dar El Djazair Kitchen" into a real full-stack product with a PostgreSQL backend and a secure Admin Dashboard!
+    backendAdminPrompt: `You are connected to my Supabase project via Supabase MCP. Let's turn "Dar El Djazair Kitchen" (local restaurant in Batna City) into a real full-stack product with a PostgreSQL backend and a secure Admin Dashboard!
 
 STEP 1 — CREATE POSTGRESQL TABLES VIA SUPABASE MCP:
 Create two clean tables in public schema:
 1. \`menu_items\`: id (uuid PK default gen_random_uuid()), name (text not null), category (text not null), description (text), price_dzd (integer not null check (price_dzd > 0)), prep_minutes (integer default 15), icon_name (text default 'utensils'), is_available (boolean default true), created_at (timestamptz default now()).
-2. \`orders\`: id (uuid PK default gen_random_uuid()), order_code (text unique not null), customer_name (text not null), customer_phone (text not null), order_type (text not null check (order_type in ('dine_in','takeaway','delivery'))), wilaya (text default '05 - Batna'), notes (text), items (jsonb not null), total_dzd (integer not null), status (text not null default 'pending' check (status in ('pending','preparing','ready','completed','cancelled'))), created_at (timestamptz default now()).
+2. \`orders\`: id (uuid PK default gen_random_uuid()), order_code (text unique not null), customer_name (text not null), customer_phone (text not null), order_type (text not null check (order_type in ('dine_in','takeaway','delivery'))), table_or_address (text), delivery_fee_dzd (integer not null default 0), notes (text), items (jsonb not null), total_dzd (integer not null), status (text not null default 'pending' check (status in ('pending','preparing','ready','completed','cancelled'))), created_at (timestamptz default now()).
 - Seed 8 realistic Algerian menu items into \`menu_items\` (Chakhchoukha Batnia, Mechoui, Tacos Gratiné, Shawarma, Bourek, Chorba Frik, Mint Tea, Hamoud Boualem).
 
 STEP 2 — ENABLE ROW LEVEL SECURITY (RLS) PROPERLY:
@@ -113,10 +117,10 @@ STEP 3 — WIRE THE EXISTING FRONTEND (index.html + app.js):
 
 STEP 4 — BUILD THE ADMIN DASHBOARD (admin.html + admin.js):
 - Create \`admin.html\` matching the exact same clean Cream/Charcoal/Terracotta icon-only design system (zero images, Lucide icons only).
-- Gate the dashboard behind real **Supabase Email + Password Auth** (\`supabase.auth.signInWithPassword\`). Include a clear sign-out button.
+- Gate the dashboard behind an **Admin Name & Password Login** using Name: "{{ADMIN_NAME}}" and Password: "{{ADMIN_PASSWORD}}" (automatically create/seed this confirmed admin login in Supabase via MCP so I sign in cleanly with that exact Name & Password, plus a clear Sign Out button).
 - Once logged in, show:
   1. 4 clean KPI cards: Total Orders Today, Pending Orders, Completed Orders, Total Revenue (DA).
-  2. Live Orders Management table/cards with status filter tabs and 1-click status buttons (\`Pending → Preparing → Ready → Completed\`) that update Supabase immediately.
+  2. Live Orders Management table/cards showing Order Type + Table / Pickup / Local Batna Address, status filter tabs, and 1-click status buttons (\`Pending → Preparing → Ready → Completed\`) that update Supabase immediately.
   3. Menu Manager tab to add a new dish (name, category, price in DA, icon) or toggle \`is_available\` on/off.
 - Run \`get_advisors\` via Supabase MCP after schema setup to verify there are zero critical security warnings.`,
     testChecklist: [
@@ -128,7 +132,7 @@ STEP 4 — BUILD THE ADMIN DASHBOARD (admin.html + admin.js):
       {
         id: 'submit-order',
         title: 'Place a real test order from the customer page',
-        detail: 'Add 2 Algerian dishes to the tray, fill a test 0550xxxxxx phone number, submit, and copy your ORD-xxxx code.',
+        detail: 'Add 2 Algerian dishes to the tray, pick Dine-in or Local Batna Delivery (+200 DA), fill a test 0550xxxxxx phone, submit, and copy your ORD-xxxx code.',
       },
       {
         id: 'verify-db',
@@ -143,7 +147,7 @@ STEP 4 — BUILD THE ADMIN DASHBOARD (admin.html + admin.js):
       {
         id: 'admin-manage',
         title: 'Sign into /admin.html & update order status',
-        detail: 'Log in with your Supabase Auth admin email, switch your test order to "Preparing" or "Ready", then re-check the customer tracker!',
+        detail: 'Log in with the Admin Name & Password you set in Prompt 3.2, switch your test order to "Preparing" or "Ready", then re-check the customer tracker!',
       },
       {
         id: 'security-check',
@@ -169,7 +173,7 @@ STEP 4 — BUILD THE ADMIN DASHBOARD (admin.html + admin.js):
     userFeatures: [
       'Vehicle type selector (Citadine, Berline, SUV / 4x4, Utilitaire)',
       'Wash packages in DA (Extérieur, Complet, VIP Polissage) with duration',
-      'Date & live time-slot picker (08:30 – 19:00) + Algerian plate & phone',
+      'Date & live bay time-slot picker (no past or double-booked slots) + car model & phone',
       'Instant Booking Ticket with reference code & lookup status',
     ],
     adminFeatures: [
@@ -178,7 +182,7 @@ STEP 4 — BUILD THE ADMIN DASHBOARD (admin.html + admin.js):
       'Daily bookings & estimated revenue (DA) KPIs',
     ],
     tables: ['wash_packages', 'appointments'],
-    frontendPrompt: `Build a fast, clean, single-folder Car Wash Appointment Booking web app for Algeria called "Lavage Express DZ" (Batna, Algeria).
+    frontendPrompt: `Build a fast, clean, single-folder Car Wash Appointment Booking web app for a single local Algerian car wash station called "Lavage Express DZ" (Batna City, Algeria).
 
 STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - Use ONLY 3 clean files: index.html, styles.css, and app.js (plus optional config.js). NO React, NO npm, NO build tools.
@@ -186,29 +190,34 @@ STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - Anti-AI-slop visual craft: Clean precision automotive service aesthetic — Crisp Cool Off-White (#F8FAFC), Deep Slate ink (#0F172A), Hydro Cobalt primary (#0284C7), Neon Safety Lime badges (#84CC16). Google Fonts: "Space Grotesk" (headings) + "Inter" (body) + "JetBrains Mono" (time slots, prices & booking codes). Clean 1.5px borders, clear step-by-step layout, NO purple gradients, NO messy animations.
 - Simple, modular code so OpenCode builds it quickly with zero bugs.
 
-ALGERIA LOCALIZATION:
-- Prices in Algerian Dinars ("600 DA", "1,200 DA", "2,500 DA") adjusted slightly for SUV / 4x4 (+200 DA).
-- Algerian vehicle license plate format helper (e.g., "01425-122-05" with Wilaya code like 05, 16, 25, 31) and 10-digit Algerian mobile validation (05/06/07).
-- Working hours realistic for Algeria: 08:30 to 19:00 in 45-minute slots.
+ALGERIA LOCALIZATION & REAL CAR WASH LOGIC:
+- This is ONE physical car wash station in Batna where drivers bring their car in — DO NOT ask the customer to select a Wilaya!
+- Prices in Algerian Dinars ("600 DA", "1,200 DA", "2,500 DA") with logical size surcharges: Citadine (+0 DA), Berline (+100 DA), SUV / 4x4 (+200 DA), Utilitaire (+300 DA).
+- Smart scheduling logic:
+  * Date picker allows ONLY today and the next 7 days (never past dates!).
+  * Fixed 1-hour bay appointment slots from 08:30 to 18:30 (08:30, 09:30, 10:30, 11:30, 13:30, 14:30, 15:30, 16:30, 17:30 — excluding lunch break 12:30–13:30).
+  * Automatically disable past slots for today AND disable any slot already booked for the chosen date (1 active car per bay slot — no double booking!).
+- Realistic driver fields: Owner Name, 10-digit Algerian mobile phone (05/06/07), Car Model & Color (e.g., "White Renault Clio 4" so workers spot the car), and optional License Plate (e.g., "01425-122-05").
 
 CORE FEATURES TO BUILD NOW:
-1. Clean top bar with droplet/car icon brand, "Open · 08:30–19:00" badge, and "Admin" link (href="./admin.html").
+1. Clean top bar with droplet/car icon brand, "Batna Station · 08:30–18:30" badge, and "Admin" link (href="./admin.html").
 2. Interactive 3-step booking flow on one clean page:
-   - Step A: Choose Vehicle Size (Citadine, Berline, SUV/4x4, Utilitaire) using icon cards.
-   - Step B: Choose Wash Package (Lavage Extérieur 600 DA · 20m, Lavage Complet 1,200 DA · 40m, Nettoyage Intérieur Deep 1,800 DA · 60m, Pack VIP Brillance 2,500 DA · 75m).
-   - Step C: Pick Date + click an available Time Slot pill + enter Owner Name, Phone (05/06/07), and Plate / Wilaya.
-3. Live Booking Summary Card showing selected vehicle, package, slot, and exact total in DA.
+   - Step A: Choose Vehicle Size (Citadine, Berline, SUV/4x4, Utilitaire) using icon cards (updates prices live).
+   - Step B: Choose Wash Package (Lavage Extérieur 600 DA · 25m, Lavage Complet 1,200 DA · 45m, Nettoyage Intérieur Deep 1,800 DA · 60m, Pack VIP Brillance 2,500 DA · 60m).
+   - Step C: Pick Date + click an available Time Slot pill + enter Owner Name, Phone (05/06/07), Car Model/Color, and optional Plate.
+3. Live Booking Summary Card showing selected vehicle, package, date/slot, and exact total in DA.
 4. Instant Booking Confirmation Card with unique Booking Code (e.g. "WASH-309") + "Check Booking Status" lookup input.
 
 SUPABASE-READY ARCHITECTURE (IMPORTANT FOR NEXT STEP):
 - Put ALL data operations inside one async object in app.js: \`const dataService = { async getPackages() {...}, async getBookedSlots(date) {...}, async createAppointment(data) {...}, async findByCode(code) {...} };\`
 - Start with localStorage + seeded packages inside dataService, plus a top \`// SUPABASE_CONFIG\` block ready to swap cleanly to Supabase in Step 3.`,
-    backendAdminPrompt: `You are connected to my Supabase project via Supabase MCP. Let's connect "Lavage Express DZ" to a real PostgreSQL backend and build its Admin Dashboard!
+    backendAdminPrompt: `You are connected to my Supabase project via Supabase MCP. Let's connect "Lavage Express DZ" (local car wash station in Batna) to a real PostgreSQL backend and build its Admin Dashboard!
 
 STEP 1 — CREATE POSTGRESQL TABLES VIA SUPABASE MCP:
 Create two clean tables in public schema:
 1. \`wash_packages\`: id (uuid PK default gen_random_uuid()), name (text not null), description (text), base_price_dzd (integer not null check (base_price_dzd > 0)), duration_minutes (integer not null), icon_name (text default 'sparkles'), is_active (boolean default true), created_at (timestamptz default now()).
-2. \`appointments\`: id (uuid PK default gen_random_uuid()), booking_code (text unique not null), customer_name (text not null), customer_phone (text not null), vehicle_type (text not null), plate_number (text), package_id (uuid references wash_packages(id)), package_name (text not null), total_dzd (integer not null), booking_date (date not null), time_slot (text not null), status (text not null default 'booked' check (status in ('booked','washing','ready','completed','cancelled'))), created_at (timestamptz default now()).
+2. \`appointments\`: id (uuid PK default gen_random_uuid()), booking_code (text unique not null), customer_name (text not null), customer_phone (text not null), vehicle_type (text not null), car_model (text), plate_number (text), package_id (uuid references wash_packages(id)), package_name (text not null), total_dzd (integer not null), booking_date (date not null), time_slot (text not null), status (text not null default 'booked' check (status in ('booked','washing','ready','completed','cancelled'))), created_at (timestamptz default now()).
+- Add a partial unique index on \`appointments (booking_date, time_slot) WHERE status <> 'cancelled'\` so two active appointments can NEVER double-book the exact same slot!
 - Seed the 4 Algerian wash packages (600 DA, 1200 DA, 1800 DA, 2500 DA).
 
 STEP 2 — ENABLE ROW LEVEL SECURITY (RLS) PROPERLY:
@@ -219,14 +228,14 @@ STEP 2 — ENABLE ROW LEVEL SECURITY (RLS) PROPERLY:
 
 STEP 3 — WIRE EXISTING FRONTEND (index.html + app.js):
 - Use Supabase MCP to get my Project URL and Publishable/Anon Key and save them in \`config.js\`.
-- Load \`@supabase/supabase-js\` v2 via CDN and replace localStorage inside \`dataService\` so booked slots actually disable in real time from Postgres and new bookings save directly to \`appointments\`.
+- Load \`@supabase/supabase-js\` v2 via CDN and replace localStorage inside \`dataService\` so non-cancelled booked slots disable in real time from Postgres (and cancelled slots automatically reopen!), and new bookings save directly to \`appointments\`.
 
 STEP 4 — BUILD ADMIN DASHBOARD (admin.html + admin.js):
 - Create \`admin.html\` using the exact same Snow/Slate/Hydro-Blue/Lime icon-only design (no images, Lucide icons only).
-- Protect it with **Supabase Email + Password Auth** (\`supabase.auth.signInWithPassword\`) + Sign Out button.
+- Protect it with an **Admin Name & Password Login** using Name: "{{ADMIN_NAME}}" and Password: "{{ADMIN_PASSWORD}}" (automatically create/seed this confirmed admin login in Supabase via MCP so I sign in cleanly with that exact Name & Password) + Sign Out button.
 - Once authenticated, display:
   1. 4 KPI cards: Today's Cars, Currently Washing, Ready for Pickup, Today's Revenue (DA).
-  2. Date filter & Live Wash Queue cards with 1-click workflow buttons (\`Booked → Washing → Ready → Completed / Cancel\`).
+  2. Date filter & Live Wash Queue cards (showing car model, plate, vehicle size, and slot) with 1-click workflow buttons (\`Booked → Washing → Ready → Completed / Cancel\`).
   3. Packages Manager section to edit prices in DA or toggle packages active/inactive.
 - Run \`get_advisors\` via Supabase MCP to confirm zero critical security warnings.`,
     testChecklist: [
@@ -238,12 +247,12 @@ STEP 4 — BUILD ADMIN DASHBOARD (admin.html + admin.js):
       {
         id: 'book-slot',
         title: 'Book a real Car Wash slot',
-        detail: 'Pick SUV/4x4 + Lavage Complet, pick today + 10:00 slot, submit with an Algerian 06xx number, and note your WASH-xxx code.',
+        detail: 'Pick SUV/4x4 (+200 DA) + Lavage Complet, pick today + an available slot, enter car model & 06xx phone, and note your WASH-xxx code.',
       },
       {
         id: 'slot-taken',
         title: 'Refresh & verify double-booking prevention',
-        detail: 'Reload the page and select the same date — confirm the 10:00 slot now appears booked from Supabase!',
+        detail: 'Reload the page and select the same date — confirm your booked time slot now appears taken from Supabase!',
       },
       {
         id: 'verify-db',
@@ -253,7 +262,7 @@ STEP 4 — BUILD ADMIN DASHBOARD (admin.html + admin.js):
       {
         id: 'admin-queue',
         title: 'Sign into /admin.html & move car to "Washing" / "Ready"',
-        detail: 'Log in as admin, update your test car status, and verify the status updates on the customer lookup bar.',
+        detail: 'Log in with the Admin Name & Password you set in Prompt 3.2, update your test car status, and verify it updates on the customer lookup bar.',
       },
       {
         id: 'security-check',
@@ -303,8 +312,8 @@ ALGERIA LOCALIZATION:
 
 CORE FEATURES TO BUILD NOW:
 1. Crisp header with calendar/ticket icon logo, event date pill, live "Seats Left" pill, and "Organizer Admin" link (href="./admin.html").
-2. Compact Event Highlights & Schedule Tracks (3 icon cards: Web Engineering, AI Agents & Tools, Cloud & Databases) showing available seats per track.
-3. Clean Registration Form (Full Name, Email, Phone, University/Company, Wilaya, Track Selection, Experience Level) with duplicate-email friendly error message.
+2. Compact Event Highlights & Schedule Tracks (3 icon cards: Web Engineering, AI Agents & Tools, Cloud & Databases) showing available seats per track (automatically disable any track when seats left reaches 0 or registration is closed!).
+3. Clean Registration Form (Full Name, Email, Phone, University/Organization, Wilaya — optional for visitors from other cities, defaulting to 05 - Batna, Track Selection, Experience Level) with duplicate-email & full-track friendly validation messages.
 4. Instant Digital Pass View upon registration: sleek icon-driven ticket card showing attendee name, track badge, unique Pass Code (e.g., "PASS-2026-041"), and a "Find My Pass" lookup input by email or code.
 
 SUPABASE-READY ARCHITECTURE (IMPORTANT FOR NEXT STEP):
@@ -330,7 +339,7 @@ STEP 3 — WIRE EXISTING FRONTEND (index.html + app.js):
 
 STEP 4 — BUILD ORGANIZER ADMIN DASHBOARD (admin.html + admin.js):
 - Build \`admin.html\` in the exact same Mint/Forest/Neon-Lime icon-only style (no images, Lucide icons only).
-- Protect with **Supabase Email + Password Auth** (\`supabase.auth.signInWithPassword\`) + Sign Out button.
+- Protect with an **Admin Name & Password Login** using Name: "{{ADMIN_NAME}}" and Password: "{{ADMIN_PASSWORD}}" (automatically create/seed this confirmed admin login in Supabase via MCP so I sign in cleanly with that exact Name & Password) + Sign Out button.
 - Include:
   1. 4 KPI cards: Total Registered, Checked-In Count, Attendance %, Open Seats Left.
   2. Attendee Search + Track Filter + 1-click **"Check In / Undo"** toggle button that updates \`checked_in\` and \`checked_in_at\` in Supabase.
@@ -361,7 +370,7 @@ STEP 4 — BUILD ORGANIZER ADMIN DASHBOARD (admin.html + admin.js):
       {
         id: 'admin-checkin',
         title: 'Log into /admin.html & check in your attendee',
-        detail: 'Sign in with your Supabase Auth organizer account, click "Check In", and test the Export CSV button.',
+        detail: 'Sign in with the Admin Name & Password you set in Prompt 3.2, click "Check In", and test the Export CSV button.',
       },
       {
         id: 'security-check',
@@ -403,9 +412,11 @@ STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - NO photos or external images — use crisp Lucide icons via CDN (<script src="https://unpkg.com/lucide@latest"></script>) or clean inline SVGs only.
 - Anti-AI-slop visual craft: Sharp minimalist studio aesthetic — Warm Alabaster (#F5F5F4), Ink Black (#18181B), Warm Brass accent (#B45309), Fresh Emerald status (#15803D). Google Fonts: "Syne" or "Plus Jakarta Sans" (headings) + "Inter" (body) + "JetBrains Mono" (prices & ticket #). Crisp borders, generous breathing room, ZERO purple gradients.
 
-ALGERIA LOCALIZATION:
+ALGERIA LOCALIZATION & REAL BARBERSHOP LOGIC:
+- Single local barbershop in Batna City — no Wilaya selector needed.
 - Realistic Algerian barbershop prices in DA: Coupe Simple (400 DA · 20m), Barbe & Contours (300 DA · 15m), Pack Coupe + Barbe (600 DA · 35m), Soin Visage Express (800 DA · 30m).
 - Barber names realistic for Algeria (e.g., Amine, Youssef, Bilal).
+- Smart slot logic: allow ONLY today & tomorrow (no past dates/hours), and disable already-booked time slots **per selected barber** (so Amine and Youssef can each take a client at 14:00, but Amine cannot be double-booked at 14:00!).
 - 10-digit Algerian mobile validation (05/06/07).
 
 CORE FEATURES TO BUILD NOW:
@@ -420,6 +431,7 @@ SUPABASE-READY ARCHITECTURE:
 STEP 1 — CREATE POSTGRESQL TABLES VIA SUPABASE MCP:
 1. \`salon_services\`: id (uuid PK default gen_random_uuid()), name (text not null), price_dzd (integer not null), duration_minutes (integer not null), icon_name (text default 'scissors'), is_active (boolean default true), created_at (timestamptz default now()).
 2. \`bookings\`: id (uuid PK default gen_random_uuid()), ticket_code (text unique not null), customer_name (text not null), customer_phone (text not null), barber_name (text not null), service_name (text not null), total_dzd (integer not null), booking_date (date not null), time_slot (text not null), status (text not null default 'waiting' check (status in ('waiting','in_chair','done','cancelled'))), created_at (timestamptz default now()).
+- Add a partial unique index on \`bookings (barber_name, booking_date, time_slot) WHERE status <> 'cancelled'\` so the same barber cannot be double-booked on the same slot (cancelled tickets free up the slot).
 - Seed the 4 Algerian services (400 DA, 300 DA, 600 DA, 800 DA).
 
 STEP 2 — ROW LEVEL SECURITY (RLS):
@@ -428,7 +440,7 @@ STEP 2 — ROW LEVEL SECURITY (RLS):
 
 STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
 - Fetch Project URL & Publishable/Anon Key via MCP into \`config.js\`, connect \`dataService\` in \`app.js\` using \`@supabase/supabase-js\` v2 CDN.
-- Build \`admin.html\` protected by **Supabase Auth (Email + Password)** showing daily KPIs (Clients Today, Waiting, In Chair, Revenue in DA), barber filter, 1-click \`Waiting → In Chair → Done\` buttons, and service price manager.
+- Build \`admin.html\` protected by an **Admin Name & Password Login** using Name: "{{ADMIN_NAME}}" and Password: "{{ADMIN_PASSWORD}}" (create/seed this confirmed admin login in Supabase via MCP so I sign in cleanly with that exact Name & Password + Sign Out button), showing daily KPIs (Clients Today, Waiting, In Chair, Revenue in DA), barber filter, 1-click \`Waiting → In Chair → Done\` buttons, and service price manager.
 - Run \`get_advisors\` via MCP to verify clean security.`,
     testChecklist: [
       {
@@ -454,7 +466,7 @@ STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
       {
         id: 'admin-chair',
         title: 'Log into /admin.html & move client "In Chair" → "Done"',
-        detail: 'Sign in with your Supabase admin account and verify daily revenue in DA updates.',
+        detail: 'Sign in with the Admin Name & Password you set in Prompt 3.2 and verify daily revenue in DA updates.',
       },
       {
         id: 'security-check',
@@ -479,8 +491,8 @@ STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
     paletteSummary: 'Clean Clinical White (#FFFFFF), Soft Mint (#F0FDFA), Deep Teal (#0F766E), Slate (#0F172A)',
     userFeatures: [
       'Consultation types in DA (Générale, Suivi, Certificat Médical, Pédiatrie)',
-      'Morning (08:30–12:00) & Afternoon (13:30–17:00) slot picker',
-      'Patient intake form (Name, Age, 05/06/07 phone, Wilaya, Visit Note)',
+      'Morning (08:30–12:00) & Afternoon (13:30–17:00) live slots (no double booking)',
+      'Patient intake form (Name, Age, 05/06/07 phone, First Visit / Follow-up, Note)',
       'Instant Appointment Slip with queue code & status lookup',
     ],
     adminFeatures: [
@@ -489,29 +501,35 @@ STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
       'Daily patient count & consultation fee summary (DA)',
     ],
     tables: ['consultation_types', 'clinic_appointments'],
-    frontendPrompt: `Build a calm, ultra-clean, single-folder Medical Clinic Appointment web app for Algeria called "Cabinet Santé DZ" (Batna, Algeria).
+    frontendPrompt: `Build a calm, ultra-clean, single-folder Medical Clinic Appointment web app for a single local Algerian private clinic called "Cabinet Santé DZ" (Dr. Mansouri · Batna City, Algeria).
 
 STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - Use ONLY 3 clean files: index.html, styles.css, and app.js (plus optional config.js). NO React, NO npm, NO build tools.
 - NO photos or external images — use crisp Lucide icons via CDN (<script src="https://unpkg.com/lucide@latest"></script>) or clean inline SVGs only.
 - Anti-AI-slop visual craft: Calm Swiss-clinical healthcare aesthetic — Crisp White cards, Soft Mint surface (#F0FDFA), Deep Slate text (#0F172A), Trustworthy Medical Teal (#0F766E). Google Fonts: "Plus Jakarta Sans" + "Inter" + "JetBrains Mono". High readability, clean 1.5px borders, ZERO purple gradients, ZERO cluttered banners.
 
-ALGERIA LOCALIZATION:
+ALGERIA LOCALIZATION & REAL CLINIC LOGIC:
+- This is ONE local private medical clinic in Batna — DO NOT add a 58-wilaya dropdown!
 - Realistic Algerian private clinic fees in DA: Consultation Générale (1,500 DA), Suivi / Contrôle (1,000 DA), Pédiatrie (2,000 DA), Certificat Médical (800 DA).
-- Morning (Matin: 08:30–12:00) & Afternoon (Après-midi: 13:30–17:00) slots + Algerian 05/06/07 phone validation + Wilaya selector.
+- Smart RDV slot logic:
+  * Date picker allows ONLY today and upcoming weekdays (no past dates, closed Fridays).
+  * Fixed 20-minute slots across Morning (Matin: 08:30–12:00) and Afternoon (Après-midi: 13:30–17:00).
+  * Automatically disable past slots for today AND disable already-booked slots so two patients cannot book the same appointment slot!
+- Algerian 05/06/07 mobile phone validation (10 digits) + First Visit / Follow-up toggle.
 
 CORE FEATURES TO BUILD NOW:
-1. Clean clinic header with stethoscope icon, "Dr. Mansouri · Batna" location badge, and "Reception Admin" link (href="./admin.html").
-2. Select Consultation Type card → Pick Date & Morning/Afternoon time slot → Patient Info form (Full Name, Age, Phone, Optional short note).
+1. Clean clinic header with stethoscope icon, "Dr. Mansouri · Batna City" location badge, and "Reception Admin" link (href="./admin.html").
+2. Select Consultation Type card → Pick Date & Morning/Afternoon available time slot → Patient Info form (Full Name, Age, Phone, First Visit / Follow-up, Optional short note).
 3. Instant printable-style Appointment Slip with Reference Code (e.g. "RDV-512") + "Check My RDV" lookup box.
 
 SUPABASE-READY ARCHITECTURE:
 - Keep all data reads/writes inside an async \`dataService\` object in app.js (\`getConsultations\`, \`getBookedSlots\`, \`createAppointment\`, \`lookupRdv\`) using localStorage now, with a \`// SUPABASE_CONFIG\` block ready for Step 3.`,
-    backendAdminPrompt: `You are connected to my Supabase project via Supabase MCP. Let's connect "Cabinet Santé DZ" to Supabase PostgreSQL and build the Reception Admin Dashboard!
+    backendAdminPrompt: `You are connected to my Supabase project via Supabase MCP. Let's connect "Cabinet Santé DZ" (local clinic in Batna) to Supabase PostgreSQL and build the Reception Admin Dashboard!
 
 STEP 1 — CREATE POSTGRESQL TABLES VIA SUPABASE MCP:
 1. \`consultation_types\`: id (uuid PK default gen_random_uuid()), name (text not null), fee_dzd (integer not null), duration_minutes (integer default 20), icon_name (text default 'stethoscope'), is_active (boolean default true), created_at (timestamptz default now()).
-2. \`clinic_appointments\`: id (uuid PK default gen_random_uuid()), rdv_code (text unique not null), patient_name (text not null), patient_age (integer), patient_phone (text not null), wilaya (text default '05 - Batna'), consultation_name (text not null), fee_dzd (integer not null), appointment_date (date not null), time_slot (text not null), note (text), status (text not null default 'scheduled' check (status in ('scheduled','checked_in','completed','cancelled'))), created_at (timestamptz default now()).
+2. \`clinic_appointments\`: id (uuid PK default gen_random_uuid()), rdv_code (text unique not null), patient_name (text not null), patient_age (integer), patient_phone (text not null), is_first_visit (boolean not null default true), consultation_name (text not null), fee_dzd (integer not null), appointment_date (date not null), time_slot (text not null), note (text), status (text not null default 'scheduled' check (status in ('scheduled','checked_in','completed','cancelled'))), created_at (timestamptz default now()).
+- Add a partial unique index on \`clinic_appointments (appointment_date, time_slot) WHERE status <> 'cancelled'\` to prevent double-booking the doctor at the same slot.
 - Seed the 4 Algerian consultation types (1500 DA, 1000 DA, 2000 DA, 800 DA).
 
 STEP 2 — ROW LEVEL SECURITY (RLS):
@@ -520,7 +538,7 @@ STEP 2 — ROW LEVEL SECURITY (RLS):
 
 STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
 - Fetch Project URL & Publishable/Anon Key via MCP into \`config.js\` and wire \`dataService\` in \`app.js\` using \`@supabase/supabase-js\` v2 CDN.
-- Build \`admin.html\` gated behind **Supabase Auth (Email + Password)** with daily KPIs (Patients Today, Checked-In, Completed, Fees in DA), date selector, search by phone/RDV code, and 1-click \`Scheduled → Checked-In → Completed\` status actions.
+- Build \`admin.html\` gated behind an **Admin Name & Password Login** using Name: "{{ADMIN_NAME}}" and Password: "{{ADMIN_PASSWORD}}" (create/seed this confirmed admin login in Supabase via MCP so I sign in cleanly with that exact Name & Password + Sign Out button), with daily KPIs (Patients Today, Checked-In, Completed, Fees in DA), date selector, search by phone/RDV code, and 1-click \`Scheduled → Checked-In → Completed\` status actions.
 - Run \`get_advisors\` via MCP to verify zero critical security issues.`,
     testChecklist: [
       {
@@ -546,7 +564,7 @@ STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
       {
         id: 'admin-desk',
         title: 'Log into /admin.html & check in the patient',
-        detail: 'Sign in with your Supabase Auth account and transition the status to "Checked-In" then "Completed".',
+        detail: 'Sign in with the Admin Name & Password you set in Prompt 3.2 and transition the status to "Checked-In" then "Completed".',
       },
       {
         id: 'security-check',
@@ -588,9 +606,11 @@ STRICT RULES (FAST & SIMPLE — ZERO AI SLOP):
 - NO photos or external images — use crisp Lucide icons via CDN (<script src="https://unpkg.com/lucide@latest"></script>) or clean inline SVGs only.
 - Anti-AI-slop visual craft: Clean modern campus productivity UI — Warm Off-White (#FAFAF9), Deep Navy ink (#1E1B4B), Cobalt Blue action (#2563EB), Emerald Free badge (#10B981), Amber Busy badge (#D97706). Google Fonts: "Space Grotesk" + "Inter" + "JetBrains Mono". Sharp borders, scannable space grid, ZERO purple neon gradients.
 
-ALGERIA CAMPUS CONTEXT:
+ALGERIA CAMPUS CONTEXT & REAL BOOKING LOGIC:
+- Single library building at Univ. Batna 2 — no Wilaya dropdown needed.
 - Departments dropdown: Computer Science (Informatique), Mathematics, Electronics, Medicine, Architecture, Languages.
 - Free university service ("Free with Student Card · Univ. Batna 2") + 10-digit Algerian phone (05/06/07).
+- Smart availability logic: allow ONLY today & upcoming days (no past dates), mark a desk/room Occupied if it has an active (\`reserved\` or \`checked_in\`) booking for that exact date & time block, and reopen it immediately once released/cancelled!
 
 CORE FEATURES TO BUILD NOW:
 1. Header with book/desk icon logo, "Library Open · 08:30–17:30" badge, and "Library Admin" link (href="./admin.html").
@@ -604,6 +624,7 @@ SUPABASE-READY ARCHITECTURE:
 STEP 1 — CREATE POSTGRESQL TABLES VIA SUPABASE MCP:
 1. \`study_spaces\`: id (uuid PK default gen_random_uuid()), code (text unique not null), name (text not null), space_type (text not null check (space_type in ('quiet_desk','group_room'))), capacity (integer not null default 1), has_power (boolean default true), is_available (boolean default true), created_at (timestamptz default now()).
 2. \`desk_reservations\`: id (uuid PK default gen_random_uuid()), reservation_code (text unique not null), space_id (uuid references study_spaces(id)), space_name (text not null), student_name (text not null), student_matricule (text not null), department (text not null), phone (text not null), booking_date (date not null), time_block (text not null), status (text not null default 'reserved' check (status in ('reserved','checked_in','released','cancelled'))), created_at (timestamptz default now()).
+- Add a partial unique index on \`desk_reservations (space_id, booking_date, time_block) WHERE status IN ('reserved','checked_in')\` so the same space cannot be double-booked during the same time block.
 - Seed 6 spaces (Quiet Desk A1–A4 capacity 1, Group Room B1 capacity 6, Group Room B2 capacity 4).
 
 STEP 2 — ROW LEVEL SECURITY (RLS):
@@ -612,7 +633,7 @@ STEP 2 — ROW LEVEL SECURITY (RLS):
 
 STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
 - Fetch Project URL & Publishable/Anon Key via MCP into \`config.js\`, wire \`dataService\` in \`app.js\` using \`@supabase/supabase-js\` v2 CDN so occupied spaces disable live across all students.
-- Build \`admin.html\` protected by **Supabase Auth (Email + Password)** with live KPIs (Active Bookings, Checked-In Students, Available Spaces), reservation table with 1-click \`Check-In / Release Spot\`, and Space Maintenance toggle.
+- Build \`admin.html\` protected by an **Admin Name & Password Login** using Name: "{{ADMIN_NAME}}" and Password: "{{ADMIN_PASSWORD}}" (create/seed this confirmed admin login in Supabase via MCP so I sign in cleanly with that exact Name & Password + Sign Out button), with live KPIs (Active Bookings, Checked-In Students, Available Spaces), reservation table with 1-click \`Check-In / Release Spot\`, and Space Maintenance toggle.
 - Run \`get_advisors\` via MCP to verify clean security.`,
     testChecklist: [
       {
@@ -638,7 +659,7 @@ STEP 3 — WIRE FRONTEND + BUILD \`admin.html\`:
       {
         id: 'admin-release',
         title: 'Log into /admin.html & Check-In / Release Spot',
-        detail: 'Sign in with your Supabase admin account, test Check-In, and toggle one desk into Maintenance mode.',
+        detail: 'Sign in with the Admin Name & Password you set in Prompt 3.2, test Check-In, and toggle one desk into Maintenance mode.',
       },
       {
         id: 'security-check',

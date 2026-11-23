@@ -147,6 +147,8 @@ export const Step6BuildGuideModal: React.FC<Step6BuildGuideModalProps> = ({
   const [githubUsername, setGithubUsername] = useState<string>('');
   const [liveUrl, setLiveUrl] = useState<string>('');
   const [pastedSupabaseMcp, setPastedSupabaseMcp] = useState<string>('');
+  const [adminName, setAdminName] = useState<string>('');
+  const [adminPassword, setAdminPassword] = useState<string>('');
   const [checkedTests, setCheckedTests] = useState<Record<string, boolean>>({});
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -220,6 +222,16 @@ ${
     pastedSupabaseMcp.trim() ||
     '[PASTE THE PROMPT YOU COPIED FROM SUPABASE "Connect → MCP → Copy prompt" HERE]'
   }`;
+
+  const resolvedAdminName = adminName.trim() || 'YOUR_ADMIN_NAME';
+  const resolvedAdminPassword = adminPassword.trim() || 'YOUR_ADMIN_PASSWORD';
+  const hasCustomAdminCreds = Boolean(adminName.trim() && adminPassword.trim());
+
+  const personalizedBackendAdminPrompt = selectedIdea
+    ? selectedIdea.backendAdminPrompt
+        .replace(/\{\{ADMIN_NAME\}\}/g, resolvedAdminName)
+        .replace(/\{\{ADMIN_PASSWORD\}\}/g, resolvedAdminPassword)
+    : '';
 
   const normalizedLiveUrl = liveUrl.trim()
     ? liveUrl.trim().startsWith('http')
@@ -1132,11 +1144,63 @@ ${
                           </div>
                         </div>
                         <CopyButton
-                          text={selectedIdea.backendAdminPrompt}
+                          text={personalizedBackendAdminPrompt}
                           label="Copy Backend + Admin Prompt"
                           copiedLabel="Prompt Copied!"
                           variant="neon"
                         />
+                      </div>
+
+                      {/* Admin Name & Password Personalizer (injected directly into the copied prompt) */}
+                      <div className="px-5 py-3.5 bg-forest-darkest/75 border-b border-neon/25">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                          <span className="text-[11px] font-mono font-black uppercase text-neon">
+                            Set Your Admin Login (Auto-Included in Prompt When You Copy)
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                              hasCustomAdminCreds
+                                ? 'bg-neon text-forest-darkest border-white'
+                                : 'bg-white/10 text-forest-surface/80 border-white/20'
+                            }`}
+                          >
+                            {hasCustomAdminCreds ? 'Included in Prompt ✓' : 'Enter Name & Password'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label
+                              htmlFor="step6-admin-name"
+                              className="block text-[11px] font-bold text-forest-surface/85 mb-1"
+                            >
+                              Admin Name:
+                            </label>
+                            <input
+                              id="step6-admin-name"
+                              type="text"
+                              value={adminName}
+                              onChange={(e) => setAdminName(e.target.value)}
+                              placeholder="e.g. admin or ahmed"
+                              className="w-full px-3 py-2 rounded-xl bg-white text-forest-darkest font-mono text-xs font-bold border-2 border-neon/70 focus:border-neon outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="step6-admin-password"
+                              className="block text-[11px] font-bold text-forest-surface/85 mb-1"
+                            >
+                              Admin Password:
+                            </label>
+                            <input
+                              id="step6-admin-password"
+                              type="text"
+                              value={adminPassword}
+                              onChange={(e) => setAdminPassword(e.target.value)}
+                              placeholder="e.g. Batna2026!"
+                              className="w-full px-3 py-2 rounded-xl bg-white text-forest-darkest font-mono text-xs font-bold border-2 border-neon/70 focus:border-neon outline-none"
+                            />
+                          </div>
+                        </div>
                       </div>
 
                       {/* Admin features preview bar */}
@@ -1155,11 +1219,11 @@ ${
                       </div>
 
                       <pre className="p-5 text-xs sm:text-[13px] font-mono leading-relaxed text-forest-surface/95 whitespace-pre-wrap overflow-x-auto max-h-[360px] overflow-y-auto">
-                        {selectedIdea.backendAdminPrompt}
+                        {personalizedBackendAdminPrompt}
                       </pre>
                     </div>
 
-                    {/* Part C: Create Admin User + Push Live to Netlify */}
+                    {/* Part C: Admin Login Summary + Push Live to Netlify */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="rounded-2xl bg-white border-2 border-forest p-4 shadow-xs">
                         <div className="flex items-center gap-2 mb-2">
@@ -1167,14 +1231,21 @@ ${
                             <UserPlus className="w-4 h-4" />
                           </span>
                           <h4 className="font-sans font-black text-sm text-forest-darkest">
-                            3.3 Create Your 1 Admin Login
+                            3.3 Your Admin Dashboard Login
                           </h4>
                         </div>
                         <p className="text-xs font-semibold text-muted leading-relaxed">
-                          In Supabase Dashboard go to{' '}
-                          <strong className="text-forest-darkest">Authentication → Users → Add user → Create new user</strong>.
-                          Enter your admin email + password and check <strong>Auto Confirm User</strong>. Use that login on{' '}
-                          <code className="font-mono font-bold text-forest-darkest">/admin.html</code>!
+                          After OpenCode finishes Prompt 3.2, open{' '}
+                          <code className="font-mono font-bold text-forest-darkest">/admin.html</code> and sign in with
+                          Name:{' '}
+                          <code className="px-1.5 py-0.5 rounded bg-forest-surface font-mono font-black text-forest-darkest">
+                            {resolvedAdminName}
+                          </code>{' '}
+                          &amp; Password:{' '}
+                          <code className="px-1.5 py-0.5 rounded bg-forest-surface font-mono font-black text-forest-darkest">
+                            {resolvedAdminPassword}
+                          </code>
+                          .
                         </p>
                       </div>
 
